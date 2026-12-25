@@ -20,7 +20,7 @@ load_dotenv()
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 ADMIN_ID = os.getenv("ADMIN_ID")
-SITE_URL = os.getenv("SITE_URL", "https://google.com")
+SITE_URL = os.getenv("SITE_URL", "https://github.io")
 SHOP_PHONE = "+375 (29) 123-45-67"
 DB_PATH = "orders.db"
 
@@ -28,7 +28,6 @@ if not BOT_TOKEN or not ADMIN_ID:
     sys.exit("Ошибка: не заданы BOT_TOKEN или ADMIN_ID в файле .env")
 
 router = Router()
-
 
 def init_db() -> None:
     with sqlite3.connect(DB_PATH) as conn:
@@ -64,12 +63,10 @@ def init_db() -> None:
             except sqlite3.OperationalError:
                 pass
 
-
 def clean_old_orders() -> None:
     expire_limit = (datetime.now() - timedelta(days=3)).isoformat()
     with sqlite3.connect(DB_PATH) as conn:
         conn.execute("DELETE FROM orders WHERE created_at < ?", (expire_limit,))
-
 
 def save_pending_order(code: str, items: str, total_sum: str, delivery_date: str) -> None:
     with sqlite3.connect(DB_PATH) as conn:
@@ -77,7 +74,6 @@ def save_pending_order(code: str, items: str, total_sum: str, delivery_date: str
             "INSERT OR REPLACE INTO pending_orders (code, items, total_sum, delivery_date, created_at) VALUES (?, ?, ?, ?, ?)",
             (code, items, total_sum, delivery_date, datetime.now().isoformat()),
         )
-
 
 def pop_pending_order(code: str) -> tuple | None:
     with sqlite3.connect(DB_PATH) as conn:
@@ -88,7 +84,6 @@ def pop_pending_order(code: str) -> tuple | None:
         if row:
             conn.execute("DELETE FROM pending_orders WHERE code = ?", (code,))
         return row
-
 
 def save_order(
     user_id: int,
@@ -109,7 +104,6 @@ def save_order(
             (user_id, name, phone, address, items, total_sum, delivery_date, datetime.now().isoformat()),
         )
 
-
 def get_user_active_orders(user_id: int) -> list[tuple]:
     clean_old_orders()
     with sqlite3.connect(DB_PATH) as conn:
@@ -121,6 +115,13 @@ def get_user_active_orders(user_id: int) -> list[tuple]:
             (user_id,),
         ).fetchall()
 
+def delete_user_order(order_id: int, user_id: int) -> bool:
+    with sqlite3.connect(DB_PATH) as conn:
+        cursor = conn.execute(
+            "DELETE FROM orders WHERE id = ? AND user_id = ?",
+            (order_id, user_id),
+        )
+        return cursor.rowcount > 0
 
 async def handle_site_order(request: web.Request) -> web.Response:
     headers = {
@@ -141,11 +142,9 @@ async def handle_site_order(request: web.Request) -> web.Response:
     )
     return web.json_response({"code": code}, headers=headers)
 
-
 class SiteCheckoutForm(StatesGroup):
     address = State()
     phone = State()
-
 
 class ManualOrderForm(StatesGroup):
     name = State()
@@ -153,10 +152,8 @@ class ManualOrderForm(StatesGroup):
     address = State()
     items = State()
 
-
 class SupportForm(StatesGroup):
     question = State()
-
 
 def get_main_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
@@ -170,7 +167,6 @@ def get_main_keyboard() -> InlineKeyboardMarkup:
             ],
         ]
     )
-
 
 @router.message(CommandStart())
 async def cmd_start(message: Message, command: CommandObject, state: FSMContext) -> None:
@@ -204,7 +200,6 @@ async def cmd_start(message: Message, command: CommandObject, state: FSMContext)
         reply_markup=get_main_keyboard(),
     )
 
-
 @router.message(SiteCheckoutForm.address)
 async def site_order_address(message: Message, state: FSMContext) -> None:
     if not message.text:
@@ -213,7 +208,6 @@ async def site_order_address(message: Message, state: FSMContext) -> None:
     await state.update_data(address=message.text.strip())
     await state.set_state(SiteCheckoutForm.phone)
     await message.answer("📞 <b>Укажите ваш номер телефона</b> для связи курьера:")
-
 
 @router.message(SiteCheckoutForm.phone)
 async def site_order_phone(message: Message, state: FSMContext, bot: Bot) -> None:
@@ -275,6 +269,8 @@ async def show_my_orders(callback: CallbackQuery) -> None:
 
     lines = list()
     lines.append("📋 <b>Ваши активные заявки (хранятся 3 дня):</b>\n")
+    delete_buttons = list()
+
     for order_id, phone, address, items, total_sum, delivery_date, created_at_str in orders:
         created_dt = datetime.fromisoformat(created_at_str)
         expires_dt = created_dt + timedelta(days=3)
@@ -288,9 +284,35 @@ async def show_my_orders(callback: CallbackQuery) -> None:
             f"• <b>Телефон:</b> {phone}\n"
             f"• <i>Уберётся из списка: {exp_str}</i>\n"
         )
+        delete_buttons.append(
+            [InlineKeyboardButton(text=f"❌ Удалить заявку №{order_id}", callback_data=f"del_order_{order_id}")]
+        )
 
-    await callback.message.answer("\n".join(lines), reply_markup=get_main_keyboard())
+    delete_buttons.append([InlineKeyboardButton(text="🔙 В главное меню", callback_data="back_main")])
+    kb = InlineKeyboardMarkup(inline_keyboard=delete_buttons)
+    await callback.message.answer("\n".join(lines), reply_markup=kb)
 
+@router.callback_query(F.data.startswith("del_order_"))
+async def handle_delete_order(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.data:
+        return
+
+    order_id = int(callback.data.replace("del_order_", ""))
+    deleted = delete_user_order(order_id, callback.from_user.id)
+    if deleted:
+        await callback.answer(f"Заявка №{order_id} удалена!")
+        await callback.message.answer(
+            f"🗑 <b>Заявка №{order_id} успешно удалена.</b>",
+            reply_markup=get_main_keyboard(),
+        )
+    else:
+        await callback.answer("Заявка уже была удалена.", show_alert=True)
+
+@router.callback_query(F.data == "back_main")
+async def back_to_main(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if callback.message:
+        await callback.message.answer("Выберите действие в меню:", reply_markup=get_main_keyboard())
 
 @router.callback_query(F.data == "show_phone")
 async def show_phone(callback: CallbackQuery) -> None:
@@ -300,7 +322,6 @@ async def show_phone(callback: CallbackQuery) -> None:
             f"📞 <b>Наш контактный телефон:</b>\n<code>{SHOP_PHONE}</code>\n\n"
             "Звоните ежедневно с 10:00 до 21:00!"
         )
-
 
 @router.callback_query(F.data == "ask_support")
 async def start_support(callback: CallbackQuery, state: FSMContext) -> None:
@@ -312,7 +333,6 @@ async def start_support(callback: CallbackQuery, state: FSMContext) -> None:
             "Подскажите, <b>по каким вопросам вы пользуетесь ботом</b> или с какой проблемой столкнулись? "
             "Опишите ваш вопрос:"
         )
-
 
 @router.message(SupportForm.question)
 async def process_support_question(message: Message, state: FSMContext, bot: Bot) -> None:
@@ -339,14 +359,12 @@ async def process_support_question(message: Message, state: FSMContext, bot: Bot
     finally:
         await state.clear()
 
-
 @router.callback_query(F.data == "order_delivery")
 async def start_delivery_order(callback: CallbackQuery, state: FSMContext) -> None:
     await callback.answer()
     await state.set_state(ManualOrderForm.name)
     if callback.message:
         await callback.message.answer("Как вас зовут?")
-
 
 @router.message(ManualOrderForm.name)
 async def process_order_name(message: Message, state: FSMContext) -> None:
@@ -357,7 +375,6 @@ async def process_order_name(message: Message, state: FSMContext) -> None:
     await state.set_state(ManualOrderForm.phone)
     await message.answer("Укажите ваш номер телефона для связи курьера:")
 
-
 @router.message(ManualOrderForm.phone)
 async def process_order_phone(message: Message, state: FSMContext) -> None:
     if not message.text:
@@ -367,7 +384,6 @@ async def process_order_phone(message: Message, state: FSMContext) -> None:
     await state.set_state(ManualOrderForm.address)
     await message.answer("📍 <b>На какой адрес привезти курьеру доставку?</b>:")
 
-
 @router.message(ManualOrderForm.address)
 async def process_order_address(message: Message, state: FSMContext) -> None:
     if not message.text:
@@ -376,7 +392,6 @@ async def process_order_address(message: Message, state: FSMContext) -> None:
     await state.update_data(address=message.text.strip())
     await state.set_state(ManualOrderForm.items)
     await message.answer("Какие товары вы хотите заказать?")
-
 
 @router.message(ManualOrderForm.items)
 async def process_order_items(message: Message, state: FSMContext, bot: Bot) -> None:
@@ -416,7 +431,6 @@ async def process_order_items(message: Message, state: FSMContext, bot: Bot) -> 
     finally:
         await state.clear()
 
-
 async def main() -> None:
     logging.basicConfig(level=logging.INFO)
     init_db()
@@ -433,7 +447,6 @@ async def main() -> None:
     dp = Dispatcher()
     dp.include_router(router)
     await dp.start_polling(bot)
-
 
 if __name__ == "__main__":
     asyncio.run(main())
