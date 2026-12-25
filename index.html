@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICEFORCE — Хоккейная экипировка</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="sticky-header" id="header">
+    <div class="container nav-wrapper">
+      <a href="#" class="logo">ICE<span>FORCE</span></a>
+      <ul class="nav-links">
+        <li><a href="#catalog">Топ продажи</a></li>
+        <li><a href="#features">Преимущества</a></li>
+        <li><a href="#contacts">Контакты</a></li>
+      </ul>
+      <button class="cart-btn" id="openCartBtn">
+        Корзина <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <span class="badge">Сезон 2026 / Pro Level</span>
+        <h1>Профессиональное <span>хоккейное</span> обмундирование</h1>
+        <p>Топовые карбоновые клюшки, термоформуемые коньки и бронебойная защита от мировых брендов для победы на каждом сантиметре льда.</p>
+        <div class="hero-actions">
+          <a href="#catalog" class="btn-primary">Смотреть топ продаж</a>
+          <a href="#features" class="btn-outline">О магазине</a>
+        </div>
+      </div>
+
+      <div class="hero-banner-box">
+        <img src="https://s-cdn.sportbox.ru/images/styles/upload/fp_fotos/3d/bd/311fa3047528f43d17b66d371bfd95cf6a187c20886d9121455780.jpg" alt="Хоккейная экипировка" class="hero-banner-img" />
+        <h3>Готовность к игре 100%</h3>
+        <p class="hero-box-text">Бесплатная заточка коньков и подгонка клюшки при заказе комплекта экипировки.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="catalog">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Топ <span>продаж</span></h2>
+        <div class="filters">
+          <button class="filter-btn active" data-filter="top">🔥 Топ продажи</button>
+          <button class="filter-btn" data-filter="sticks">Клюшки</button>
+          <button class="filter-btn" data-filter="skates">Коньки</button>
+          <button class="filter-btn" data-filter="helmets">Шлемы</button>
+          <button class="filter-btn" data-filter="protection">Защита</button>
+        </div>
+      </div>
+
+      <div class="products-grid" id="productsGrid">
+
+        <div class="product-card" data-category="sticks" data-top="true">
+          <div>
+            <span class="top-tag">ХИТ</span>
+            <!-- 👇 ВСТАВЬ ФОТО КЛЮШКИ 1 -->
+           <div class="product-img"><img src="1.jpg" alt="Bauer Vapor Hyperlite 2" /></div>
+            <div class="product-cat">Клюшки</div>
+            <h3 class="product-title">Bauer Vapor Hyperlite 2</h3>
+            <p class="product-desc">Ультралёгкая карбоновая клюшка (360 г), нижняя точка прогиба, Flex 87.</p>
+          </div>
+          <div class="product-footer">
+            <span class="price">34 900 ₽</span>
+            <button class="add-btn" onclick="addToCart('Bauer Vapor Hyperlite 2', 34900)">В корзину</button>
+          </div>
+        </div>
+
+        <div class="product-card" data-category="sticks" data-top="true">
+          <div>
+            <span class="top-tag">ХИТ</span>
+            <!-- 👇 ВСТАВЬ ФОТО КЛЮШКИ 2 -->
+            <div class="product-img"><img src="img/stick2.jpg" alt="CCM Ribcor Trigger 8 Pro" /></div>
+            <div class="product-cat">Клюшки</div>
+            <h3 class="product-title">CCM Ribcor Trigger 8 Pro</h3>
+            <p class="product-desc">Моментальный кистевой бросок, усиленный крюк с технологией Dual-Feel.</p>
+          </div>
+          <div class="product-footer">
+            <span class="price">32 900 ₽</span>
+            <button class="add-btn" onclick="addToCart('CCM Ribcor Trigger 8 Pro', 32900)">В корзину</button>
+          </div>
+        </div>
+
+        <div class="product-card" data-category="sticks" data-top="false">
+          <div>
+            <!-- 👇 ВСТАВЬ ФОТО КЛЮШКИ 3 -->
+            <div class="product-img"><img src="img/stick3.jpg" alt="Warrior Alpha LX2 Pro" /></div>
+            <div class="product-cat">Клюшки</div>
+            <h3 class="product-title">Warrior Alpha LX2 Pro</h3>
+            <p class="product-desc">Гибридная точка прогиба для мощных щелчков и точных передач, Flex 85.</p>
+          </div>
+          <div class="product-footer">
+            <span class="price">29 500 ₽</span>
+            <button class="add-btn" onclick="addToCart('Warrior Alpha LX2 Pro', 29500)">В корзину</button>
+          </div>
+        </div>
+
+        <div class="product-card" data-category="skates" data-top="true">
+          <div>
+            <span class="top-tag">ХИТ</span>
+            <!-- 👇 ВСТАВЬ ФОТО КОНЬКОВ 1 -->
+            <div class="product-img"><img src="img/skate1.jpg" alt="CCM Jetspeed FT6 Pro" /></div>
+            <div class="product-cat">Коньки</div>
+            <h3 class="product-title">CCM Jetspeed FT6 Pro</h3>
+            <p class="product-desc">Цельный композитный ботинок с термоформовкой и лезвиями STEP Blacksteel.</p>
+          </div>
+          <div class="product-footer">
+            <span class="price">78 500 ₽</span>
+            <button class="add-btn" onclick="addToCart('CCM Jetspeed FT6 Pro', 78500)">В корзину</button>
+          </div>
+        </div>
+
+        <div class="product-card" data-category="skates" data-top="false">
+          <div>
+            <!-- 👇 ВСТАВЬ ФОТО КОНЬКОВ 2 -->
+            <div class="product-img"><img src="img/skate2.jpg" alt="Bauer Supreme Mach" /></div>
+            <div class="product-cat">Коньки</div>
+            <h3 class="product-title">Bauer Supreme Mach</h3>
+            <p class="product-desc">Максимальная передача энергии при каждом толчке, стаканы Tuuk Lightspeed Edge.</p>
+          </div>
+          <div class="product-footer">
+            <span class="price">82 000 ₽</span>
+            <button class="add-btn" onclick="addToCart('Bauer Supreme Mach', 82000)">В корзину</button>
+          </div>
+        </div>
+        <div class="product-card" data-category="helmets" data-top="true">
+          <div>
+            <span class="top-tag">ХИТ</span>
+            <!-- 👇 ВСТАВЬ ФОТО ШЛЕМА 1 -->
+            <div class="product-img"><img src="img/helmet1.jpg" alt="Bauer Re-Akt 150" /></div>
+            <div class="product-cat">Шлемы</div>
+            <h3 class="product-title">Bauer Re-Akt 150</h3>
+            <p class="product-desc">Профессиональный шлем с регулировкой в 3 плоскостях и защитой от ударов.</p>
+          </div>
+          <div class="product-footer">
+            <span class="price">21 900 ₽</span>
+            <button class="add-btn" onclick="addToCart('Bauer Re-Akt 150', 21900)">В корзину</button>
+          </div>
+        </div>
+
+        <div class="product-card" data-category="helmets" data-top="false">
+          <div>
+            <!-- 👇 ВСТАВЬ ФОТО ШЛЕМА 2 -->
+            <div class="product-img"><img src="img/helmet2.jpg" alt="CCM Tacks 910" /></div>
+            <div class="product-cat">Шлемы</div>
+            <h3 class="product-title">CCM Tacks 910</h3>
+            <p class="product-desc">Умная пена D3O и гелевые вставки I.Q.Shion для максимального комфорта.</p>
+          </div>
+          <div class="product-footer">
+            <span class="price">23 500 ₽</span>
+            <button class="add-btn" onclick="addToCart('CCM Tacks 910', 23500)">В корзину</button>
+          </div>
+        </div>
+
+        <div class="product-card" data-category="protection" data-top="true">
+          <div>
+            <span class="top-tag">ХИТ</span>
+            <!-- 👇 ВСТАВЬ ФОТО КРАГ -->
+            <div class="product-img"><img src="img/gloves1.jpg" alt="Краги Warrior Covert QR5 Pro" /></div>
+            <div class="product-cat">Защита</div>
+            <h3 class="product-title">Краги Warrior Covert QR5 Pro</h3>
+            <p class="product-desc">Анатомическая посадка, усиленная защита пальцев и подвижная манжета.</p>
+          </div>
+          <div class="product-footer">
+            <span class="price">19 500 ₽</span>
+            <button class="add-btn" onclick="addToCart('Краги Warrior Covert QR5 Pro', 19500)">В корзину</button>
+          </div>
+        </div>
+
+        <div class="product-card" data-category="protection" data-top="true">
+          <div>
+            <span class="top-tag">ХИТ</span>
+            <!-- 👇 ВСТАВЬ ФОТО НАГРУДНИКА -->
+            <div class="product-img"><img src="img/chest1.jpg" alt="Нагрудник CCM Tacks AS-V Pro" /></div>
+            <div class="product-cat">Защита</div>
+            <h3 class="product-title">Нагрудник CCM Tacks AS-V Pro</h3>
+            <p class="product-desc">Максимальная защита грудины и позвоночника с ударопоглощающей пеной D3O.</p>
+          </div>
+          <div class="product-footer">
+            <span class="price">24 500 ₽</span>
+            <button class="add-btn" onclick="addToCart('Нагрудник CCM Tacks AS-V Pro', 24500)">В корзину</button>
+          </div>
+        </div>
+
+        <div class="product-card" data-category="protection" data-top="false">
+          <div>
+            <!-- 👇 ВСТАВЬ ФОТО ЩИТКОВ -->
+            <div class="product-img"><img src="img/shins1.jpg" alt="Щитки Bauer Vapor Hyperlite" /></div>
+            <div class="product-cat">Защита</div>
+            <h3 class="product-title">Щитки Bauer Vapor Hyperlite</h3>
+            <p class="product-desc">Сверхлёгкие щитки с глубокой посадкой колена и вентиляцией ThermoCore.</p>
+          </div>
+          <div class="product-footer">
+            <span class="price">18 900 ₽</span>
+            <button class="add-btn" onclick="addToCart('Щитки Bauer Vapor Hyperlite', 18900)">В корзину</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section features-section" id="features">
+    <div class="container">
+      <h2 class="section-title">Почему выбирают <span>ICEFORCE</span></h2>
+      <div class="features-grid">
+        <div class="feature-box">
+          <h3>Оригинальные бренды</h3>
+          <p>Прямые поставки Bauer, CCM, Warrior и True с официальной гарантией производителя.</p>
+        </div>
+        <div class="feature-box">
+          <h3>Точный подбор размера</h3>
+          <p>Поможем подобрать жёсткость (Flex), загиб крюка и полноту ботинка под твой стиль игры.</p>
+        </div>
+        <div class="feature-box">
+          <h3>Быстрая доставка</h3>
+          <p>Отправка в день заказа. Бережная упаковка клюшек в жёсткие тубусы.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer id="contacts">
+    <div class="container">
+      <p><strong>ICEFORCE HOCKEY SHOP</strong></p>
+      <p class="footer-sub">Ежедневно с 10:00 до 21:00 • Ледовая арена, павильон №4</p>
+      <p class="footer-copy">© 2026 Все права защищены</p>
+    </div>
+  </footer>
+
+  <div class="cart-modal" id="cartModal">
+    <div>
+      <div class="cart-header">
+        <h3>Ваша корзина</h3>
+        <button class="close-cart" id="closeCartBtn">×</button>
+      </div>
+      <div class="cart-items" id="cartItems">
+        <p class="empty-cart">Корзина пока пуста</p>
+      </div>
+    </div>
+    <div class="cart-total-box">
+      <div class="total-row">
+        <span>Итого:</span>
+        <span id="cartTotal">0 ₽</span>
+      </div>
+      <button class="checkout-btn" id="checkoutBtn">Оформить заказ</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
